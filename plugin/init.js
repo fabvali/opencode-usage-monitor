@@ -6,7 +6,7 @@ const { t, setLanguage, NAMES } = require("./lang");
 // Die Limits holt server.mjs; dieser Teil zeigt sie nur an.
 const RPC = "usage-monitor";
 const DEFAULTS = {
-    language: "en", titlebar: true, answer: true, warn: true, ring: false, show: "used",
+    language: "en", where: "titlebar", answer: true, warn: true, ring: false, show: "used",
     reset: true, tick: true, verdict: true, plan: true, thread: true, week: true, credits: true, cache: true,
 };
 /** Seiten der Anbieter zum Verwalten. @type {Record<string, string>} */
@@ -14,7 +14,8 @@ const MANAGE = {
     anthropic: "https://claude.ai/settings/usage", openai: "https://chatgpt.com/codex/settings/usage",
     openrouter: "https://openrouter.ai/settings/credits", copilot: "https://github.com/settings/copilot",
 };
-const MAIN = ["titlebar", "answer", "ring", "warn"];
+const WHERE = /** @type {const} */ (["titlebar", "sidebar", "off"]);
+const MAIN = ["answer", "ring", "warn"];
 const PLACES = /** @type {const} */ (["top", "popover", "off"]);
 const MORE = ["reset", "tick", "verdict", "plan", "thread", "week", "credits", "cache"];
 
@@ -36,7 +37,7 @@ module.exports = plugin.defineWindow((ctx) => {
         // Aus Version 0.2: eigene Schalter für Claude und Codex
         if (own.claude === false) places.anthropic ??= "off";
         if (own.codex === false) places.openai ??= "off";
-        return /** @type {Record<string, any>} */ ({ ...DEFAULTS, ...own, places });
+        return /** @type {Record<string, any>} */ ({ ...DEFAULTS, ...own, where: own.where || (own.titlebar === false ? "off" : DEFAULTS.where), places });
     };
 
     setLanguage(settings().language);
@@ -72,59 +73,97 @@ module.exports = plugin.defineWindow((ctx) => {
         return ui.box({ w: width, h: height + over * 2, label: percent(row) }, nodes);
     }
 
-    /** @param {any} provider @param {boolean} roomy */
-    function meter(provider, roomy) {
-        const row = provider.rows[0], short = row ? percent(row) : provider.message ? t().noData : week(provider.usage, settings().cache), key = `usage-${provider.id}`;
+    /** @param {any} provider @param {boolean} roomy @param {boolean} side */
+    function meter(provider, roomy, side) {
+        const row = provider.rows[0], short = row ? percent(row) : provider.message ? t().noData : week(provider.usage, settings().cache), key = `usage-${side ? "side-" : ""}${provider.id}`;
+        const spot = side ? { side: /** @type {const} */ ("top"), align: /** @type {const} */ ("start"), gap: 6 } : { side: /** @type {const} */ ("bottom"), align: /** @type {const} */ ("end"), gap: 6 };
+        const name = ui.text(provider.name || t().usage, { size: 12, weight: "semibold", color: "text-strong", noWrap: true });
+        const value = provider.id && ui.text(short, { size: 12, color: "text-base", tabular: true, noWrap: true });
         return ui.row({
-            key, h: 24, px: 8, gap: 8, align: "center", radius: 6, hover: "surface-hover", role: "button", focusable: true,
+            key, h: side ? 28 : 24, px: 8, gap: 8, align: "center", ...(side ? { w: "full", justify: "between" } : {}), radius: 6, hover: "surface-hover", role: "button", focusable: true,
             label: provider.name ? `${provider.name}: ${short}` : t().usage,
             onPress: () => {
                 const other = Popover.IsOpen("usage") && picked !== provider.id;
                 if (provider.id) picked = provider.id;
                 redraw();
-                if (other) Popover.Open({ id: "usage", anchorKey: key, side: "bottom", align: "end", gap: 6 });
-                else Popover.Toggle({ id: "usage", anchorKey: key, side: "bottom", align: "end", gap: 6 });
+                if (other) Popover.Open({ id: "usage", anchorKey: key, ...spot });
+                else Popover.Toggle({ id: "usage", anchorKey: key, ...spot });
                 load("refresh");
             },
-        }, [
-            ui.text(provider.name || t().usage, { size: 12, weight: "semibold", color: "text-strong", noWrap: true }),
+        }, side ? [name, ui.row({ gap: 8, align: "center" }, [row ? bar(row, 52, 4) : null, value])] : [
+            name,
             row ? bar(row, 52, 4) : null,
-            provider.id && ui.text(short, { size: 12, color: "text-base", tabular: true, noWrap: true }),
+            value,
             roomy && row && settings().reset && row.wait !== undefined
                 ? ui.text(t().resetsIn(duration(row.wait)), { size: 12, color: "text-weak", tabular: true, noWrap: true }) : null,
         ]);
     }
 
-    /** @param {View} view @param {number | undefined} width */
-    function meters(view, width) {
-        if (!settings().titlebar) return null;
-        const roomy = !Layout.Narrow() && !(width && width < 1100);
-        return view.Memo("meters", `${version}:${roomy}`, () => {
+    /** @param {View} view @param {number | undefined} width @param {boolean} [side] In der Seitenleiste, untereinander */
+    function meters(view, width, side = false) {
+        const roomy = !side && !Layout.Narrow() && !(width && width < 1100);
+        return view.Memo(side ? "meters-side" : "meters", `${version}:${roomy}`, () => {
             const list = providers(snapshot, Date.now(), settings());
             if (!list.length) return null;
             const top = list.filter((/** @type {any} */ p) => p.place === "top");
-            // Ohne Anbieter oben bleibt ein Knopf, damit das kleine Fenster erreichbar ist.
-            return ui.row({ gap: 2, align: "center" }, (top.length ? top : [{ id: "", name: "", rows: [] }]).map((/** @type {any} */ p) => meter(p, roomy)));
+            // Ohne sichtbaren Anbieter bleibt ein Knopf, damit das kleine Fenster erreichbar ist.
+            const nodes = (top.length ? top : [{ id: "", name: "", rows: [] }]).map((/** @type {any} */ p) => meter(p, roomy, side));
+            return side ? ui.col({ w: "full", gap: 2 }, nodes) : ui.row({ gap: 2, align: "center" }, nodes);
         });
     }
 
-    // Manche Layouts zeichnen titlebar.end nicht. Dann liegt die Anzeige als Ebene links neben den Fensterknöpfen.
-    let inTitlebar = false, overlay = false;
-    parts.push(ctx.AddSlot({
+    // Nicht jedes Layout zeichnet titlebar.end oder die Seitenleiste, und das Layout kann jederzeit wechseln.
+    // Darum wird laufend geprüft, welcher Platz gerade gezeichnet wird. Fehlt titlebar.end, liegt die Anzeige
+    // als Ebene links neben den Fensterknöpfen. Mit Tabs oben gibt es titlebar.end, dort darf keine Ebene liegen.
+    const drawn = { titlebar: false, sidebar: false }, seen = { titlebar: false, sidebar: false };
+    let ready = false;
+    /** @param {"titlebar" | "sidebar"} place */
+    function mark(place) {
+        seen[place] = true;
+        if (!ready || drawn[place]) return;
+        drawn[place] = true;
+        task.delay(0, redraw);
+    }
+    const titlebar = ctx.AddSlot({
         id: "meters", at: "titlebar.end", order: 100,
         render: (view, props) => {
-            inTitlebar = true;
-            return overlay ? null : meters(view, props.width);
+            mark("titlebar");
+            const where = settings().where;
+            // Ohne Seitenleiste erscheint die Anzeige oben, statt ganz zu fehlen.
+            return where === "titlebar" || where === "sidebar" && ready && !drawn.sidebar ? meters(view, props.width) : null;
         },
-    }));
+    });
+    const sidebar = ctx.AddSlot({
+        id: "meters-sidebar", at: "sidebar.footer", order: 100,
+        render: (view) => {
+            mark("sidebar");
+            return settings().where === "sidebar" ? meters(view, undefined, true) : null;
+        },
+    });
+    parts.push(titlebar, sidebar);
     parts.push(ctx.AddSlot({
         id: "meters-overlay", at: "window.overlay",
         render: (view, props) => {
-            const content = overlay ? meters(view, props.width) : null;
+            const content = ready && !drawn.titlebar && settings().where === "titlebar" ? meters(view, props.width) : null;
             return content && ui.box({ pin: { top: 6, right: 144 } }, [content]);
         },
     }));
-    task.delay(2, () => { if (!inTitlebar) { overlay = true; redraw(); } });
+    /** @param {number} wait */
+    function probe(wait) {
+        seen.titlebar = seen.sidebar = false;
+        titlebar.Refresh();
+        sidebar.Refresh();
+        task.delay(wait, () => {
+            if (ready && seen.titlebar === drawn.titlebar && seen.sidebar === drawn.sidebar) return;
+            ready = true;
+            drawn.titlebar = seen.titlebar;
+            drawn.sidebar = seen.sidebar;
+            redraw();
+        });
+    }
+    probe(2);
+    const prober = setInterval(() => { if (ready) probe(0.5); }, 3000);
+    ctx.Disposing.Connect(() => clearInterval(prober));
 
     parts.push(ctx.AddPopover({
         id: "usage", width: 340,
@@ -231,7 +270,11 @@ module.exports = plugin.defineWindow((ctx) => {
     parts.push(ctx.AddSettingsPage({
         id: "usage", title: t().usage, description: t().pageText,
         render: () => ui.col({ w: "full", gap: 24 }, [
-            ui.settingsList({ title: t().show }, MAIN.map(row)),
+            ui.settingsList({ title: t().show }, [
+                ui.settingsRow({ key: "row-where", id: "where", title: t().where, description: t().whereText },
+                    ui.select({ key: "select-where", label: t().where, value: settings().where, options: WHERE.map((value) => ({ value, label: t().wheres[value] })), onChange: (e) => { saved.Set({ ...saved.Get(), where: e.value }); } })),
+                ...MAIN.map(row),
+            ]),
             ui.settingsList({ title: t().providers }, providers(snapshot, Date.now(), settings(), true).map((/** @type {any} */ p) => ui.settingsRow(
                 { key: `row-place-${p.id}`, id: `place-${p.id}`, title: p.name, description: p.rows.length ? undefined : p.message || (p.facts.length ? undefined : t().noLimitShort) },
                 ui.select({ key: `select-place-${p.id}`, label: p.name, value: p.place, options: PLACES.map((value) => ({ value, label: t().places[value] })), onChange: (e) => { saved.Set({ ...saved.Get(), places: { ...settings().places, [p.id]: e.value } }); } })))),

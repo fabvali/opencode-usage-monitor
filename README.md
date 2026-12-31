@@ -6,7 +6,7 @@ See how much of your AI plan limits you have used, right next to the window butt
 
 ## Features
 
-- Limits in the title bar with a bar, percentage and reset time
+- Limits in the title bar with a bar, percentage and reset time, or in the sidebar if you prefer
 - A compact popover with every limit per provider, and a hint whether it will last until the reset
 - Tokens below every answer
 - Optional usage ring next to the prompt box

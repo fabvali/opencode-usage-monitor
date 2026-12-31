@@ -1,6 +1,6 @@
 {
   "name": "opencode-usage-monitor",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "AI plan limits and token usage right in the OpenCode Desktop title bar",
   "license": "SEE LICENSE IN LICENSE",
   "author": "FabVali",
