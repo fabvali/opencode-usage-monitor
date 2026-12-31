@@ -58,6 +58,8 @@ opencode plugin update github:fabvali/opencode-usage-monitor#main
 opencode plugin remove github:fabvali/opencode-usage-monitor#main
 ```
 
+If you find it useful, a star helps other OpenCode users discover it.
+
 ## Privacy
 
 The extension reads the sign-ins already on your computer to ask each provider for your limits. Credentials are only sent to the provider they belong to.
