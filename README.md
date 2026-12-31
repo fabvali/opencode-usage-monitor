@@ -35,6 +35,9 @@ Tokens below every answer:
 
 ## Installation
 
+> [!NOTE]
+> Only tested on Windows so far. It should also work on macOS and Linux, but nobody has confirmed that yet. If something looks wrong or breaks there, please [open an issue](https://github.com/fabvali/opencode-usage-monitor/issues/new) with your system, your OpenCode version and a screenshot if possible.
+
 ```sh
 opencode plugin add github:fabvali/opencode-usage-monitor#main
 ```
@@ -61,7 +64,7 @@ The extension reads the sign-ins already on your computer to ask each provider f
 
 ## Status
 
-This is a hobby project, built with the help of [OpenCode](https://opencode.ai). It has been tested with real data on Windows with Claude, Codex, OpenRouter and OpenCode.
+This is a hobby project, built with the help of [OpenCode](https://opencode.ai). It has been tested with real data on Windows with Claude, Codex, OpenRouter and OpenCode. Other providers are built in but not tested here yet. Found a problem? [Open an issue](https://github.com/fabvali/opencode-usage-monitor/issues/new).
 
 ## License
 
