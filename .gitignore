@@ -1,0 +1,9 @@
+# Privat: eigene OpenCode-Konfiguration und Vorschau mit echten Projekt- und Chatnamen
+/backup/
+/preview/
+*.db
+*.log
+__pycache__/
+
+# Gehört zum mitgelieferten Abrufcode und muss mit ins Repository
+!/plugin/vendor/**

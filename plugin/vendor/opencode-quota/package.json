@@ -1,0 +1,11 @@
+{
+  "name": "@slkiser/opencode-quota",
+  "version": "6.7.1",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/slkiser/opencode-quota.git"
+  },
+  "type": "module",
+  "private": true
+}
