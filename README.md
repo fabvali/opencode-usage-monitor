@@ -2,6 +2,8 @@
 
 See how much of your AI plan limits you have used, right next to the window buttons in OpenCode Desktop.
 
+![Limits in the title bar with the Claude popover open](docs/popover-claude.png)
+
 ## Features
 
 - Limits in the title bar with a bar, percentage and reset time
@@ -11,6 +13,25 @@ See how much of your AI plan limits you have used, right next to the window butt
 - A warning when less than 20% is left
 - Providers without a readable limit show your OpenCode usage of the last 7 days instead
 - English, German, Chinese and Japanese (English is the default, change it under **Usage → Appearance → Language**)
+
+## Screenshots
+
+The bar shows what you have used, the white marker shows how much of the time has passed. If the bar ends before the marker, you are on track.
+
+![Codex popover](docs/popover-codex.png)
+
+Tokens below every answer:
+
+<img src="docs/answer-tokens.png" alt="Tokens below an answer" width="362">
+
+<details>
+<summary>Settings and languages</summary>
+
+<img src="docs/settings.png" alt="Settings page" width="640">
+
+<img src="docs/languages.png" alt="Language menu, shown in Chinese" width="640">
+
+</details>
 
 ## Installation
 

@@ -195,7 +195,7 @@ module.exports = plugin.defineWindow((ctx) => {
                 const provider = list.find((/** @type {any} */ p) => p.serves.includes(model)) || list[0];
                 if (!provider) return null;
                 const row = provider.rows[0], key = `usage-ring-${props.sessionId || "draft"}`;
-                return ui.tooltip({ key: `${key}-card`, side: "top", align: "start", gap: 8, disabled: Popover.IsOpen("usage") }, [
+                return ui.tooltip({ key: `${key}-card`, side: "top", align: "start", gap: 8 }, [
                     ui.row({
                         key, w: 28, h: 28, align: "center", justify: "center", radius: 14, hover: "surface-hover", role: "button", focusable: true,
                         label: row ? `${provider.name}: ${t().left(Math.round(row.left))}` : provider.name,
