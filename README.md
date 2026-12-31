@@ -20,7 +20,15 @@ opencode plugin add github:fabvali/opencode-usage-monitor#main
 
 Then enable the plugin when OpenCode Desktop asks. You will find its options in the OpenCode settings under **Usage**.
 
-OpenCode checks for updates by itself. To update right away, run `opencode plugin update`. To uninstall:
+### Update
+
+OpenCode checks for updates by itself, on startup and every 24 hours. To update right away:
+
+```sh
+opencode plugin update github:fabvali/opencode-usage-monitor#main
+```
+
+### Uninstall
 
 ```sh
 opencode plugin remove github:fabvali/opencode-usage-monitor#main
