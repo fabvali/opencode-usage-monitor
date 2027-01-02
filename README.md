@@ -1,5 +1,7 @@
 # OpenCode Usage Monitor
 
+[![Listed in OpenCode Market](https://img.shields.io/badge/OpenCode_Market-listed-2ea44f)](https://awesome-market.github.io/awesome-opencode-market/p/fabvali/opencode-usage-monitor.html) [![Latest release](https://img.shields.io/github/v/release/fabvali/opencode-usage-monitor)](https://github.com/fabvali/opencode-usage-monitor/releases/latest)
+
 See how much of your AI plan limits you have used, right next to the window buttons in OpenCode Desktop.
 
 ![Limits in the title bar with the Claude popover open](docs/popover-claude.png)
